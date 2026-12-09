@@ -1,0 +1,102 @@
+{
+  "winner": "Weighted lag ensemble",
+  "comparison": [
+    {
+      "model": "Weighted lag ensemble",
+      "validation_mae": 2.8024650222453262,
+      "test_mae": 3.5004663858969884,
+      "test_rmse": 6.166820391791839
+    },
+    {
+      "model": "Tuned Histogram Gradient Boosting + lags",
+      "validation_mae": 2.862480637843677,
+      "test_mae": 3.4970410389903877,
+      "test_rmse": 6.2180810066716035
+    },
+    {
+      "model": "Tuned CatBoost + lags",
+      "validation_mae": 2.863707819819794,
+      "test_mae": 3.5586809189678132,
+      "test_rmse": 6.188926140672329
+    },
+    {
+      "model": "Tuned LightGBM + lags",
+      "validation_mae": 2.895282024951956,
+      "test_mae": 3.567990290315769,
+      "test_rmse": 6.350647537269623
+    },
+    {
+      "model": "Histogram Gradient Boosting + lags",
+      "validation_mae": 2.9216982372593536,
+      "test_mae": 3.6300054838344793,
+      "test_rmse": 6.361257359217732
+    },
+    {
+      "model": "CatBoost + lags",
+      "validation_mae": 2.9424294802355266,
+      "test_mae": 3.6212223132990484,
+      "test_rmse": 6.2653014095172885
+    },
+    {
+      "model": "LightGBM + lags",
+      "validation_mae": 2.9438576297511094,
+      "test_mae": 3.664757525767389,
+      "test_rmse": 6.379558231278943
+    },
+    {
+      "model": "Calendar LightGBM (fixed)",
+      "validation_mae": 3.0641045395497537,
+      "test_mae": 4.52824750336735,
+      "test_rmse": 8.00516240413525
+    },
+    {
+      "model": "Calendar median",
+      "validation_mae": 3.1613687275985667,
+      "test_mae": 4.5971950424005215,
+      "test_rmse": 8.384659290366253
+    },
+    {
+      "model": "Persistence (previous hour)",
+      "validation_mae": 4.8032706093189965,
+      "test_mae": 4.837573385518591,
+      "test_rmse": 8.395631454972486
+    }
+  ],
+  "tuning": {
+    "Tuned LightGBM + lags": {
+      "learning_rate": 0.11654104862339308,
+      "n_estimators": 120,
+      "num_leaves": 23,
+      "min_child_samples": 15,
+      "reg_lambda": 2.9342464820047094
+    },
+    "Tuned Histogram Gradient Boosting + lags": {
+      "learning_rate": 0.11654104862339308,
+      "max_iter": 80,
+      "max_leaf_nodes": 23,
+      "min_samples_leaf": 15,
+      "l2_regularization": 2.9342464820047094
+    },
+    "Tuned CatBoost + lags": {
+      "learning_rate": 0.09827780265772604,
+      "iterations": 120,
+      "depth": 6,
+      "l2_leaf_reg": 5.466758211735085
+    },
+    "Weighted lag ensemble": {
+      "members": {
+        "Tuned Histogram Gradient Boosting + lags": 0.25,
+        "Tuned CatBoost + lags": 0.5,
+        "Tuned LightGBM + lags": 0.25
+      }
+    }
+  },
+  "test_rows": 1533,
+  "calibration_rows": 744,
+  "refit_rows": 2925,
+  "interval_coverage": 0.7514677103718199,
+  "interval_halfwidth": 4.618796823644921,
+  "test_mae": 3.5004663858969884,
+  "calendar_mae": 4.52824750336735,
+  "provenance": "Same retrospective HospitalOPD period; only preceding three complete recorded hours are used. Missing dates excluded, zeros within observed dates assume complete logs. No fresh independent test or live feed."
+}

@@ -1,0 +1,176 @@
+{
+  "provenance": "Real historical HospitalOPD uploaded CSV; restricted evaluation cohort. Simulator remains synthetic.",
+  "split": "Train Sep\u2013Nov 2025; select Dec 2025; refit Sep\u2013Dec; calibrate Jan 2026; test Feb 1\u2013Apr 6 2026.",
+  "baseline": "Weekday/hour median; validation MAE selects winner before test. All candidates refit on same train+validation.",
+  "audit": {
+    "source": "HospitalOPD-noname.csv (user supplied)",
+    "sha256": "07d0096b6e3fcff78f94afa6d5aeffeeb2566f59902eccc03da209a3b6502720",
+    "raw_rows": 62422,
+    "unique_appointments": 49912,
+    "unique_patients": 39442,
+    "unique_prescription_orders": 50568,
+    "appointment_min": "2024-04-25 11:12:00",
+    "appointment_max": "2026-04-07 08:03:00",
+    "missing_first_prescription": 11,
+    "negative_delay": 5,
+    "delay_over_24h": 317,
+    "zero_order_duration": 33506,
+    "negative_order_duration": 49,
+    "missing_order_duration": 13,
+    "valid_order_duration_count": 50555,
+    "observed_days": 217,
+    "missing_days_in_window": 1,
+    "window_appointments": 45504,
+    "delay_eligible": 45249,
+    "delay_excluded": 255,
+    "note": "Sep 2025 onward due to abrupt earlier volume change; exclude partial last day. Hours with no records on observed dates counted as zero; wholly missing dates excluded. Appointment start is recorded event, not confirmed physical arrival. Delay is first prescription start minus appointment start, not validated queue wait. Cohort restricts delay to 0\u20131440 minutes; out-of-range and missing excluded. No actual staffing or consultation duration labels."
+  },
+  "arrival": {
+    "winner": "LightGBM",
+    "train_rows": 2184,
+    "validation_rows": 744,
+    "refit_rows": 2928,
+    "calibration_rows": 744,
+    "test_rows": 1536,
+    "baseline_mae": 4.588216145833333,
+    "model_mae": 4.5221490254823165,
+    "rmse": 8.003581736923175,
+    "interval_coverage": 0.71875,
+    "interval_halfwidth": 5.005970653973581,
+    "comparison": [
+      {
+        "model": "LightGBM",
+        "validation_mae": 3.1330706481674397,
+        "test_mae": 4.5221490254823165,
+        "test_rmse": 8.003581736923175
+      },
+      {
+        "model": "Histogram Gradient Boosting",
+        "validation_mae": 3.156251616759626,
+        "test_mae": 4.5481441058012555,
+        "test_rmse": 8.159644111607292
+      },
+      {
+        "model": "CatBoost",
+        "validation_mae": 3.197382111706725,
+        "test_mae": 4.506234997527827,
+        "test_rmse": 7.9198705933373414
+      },
+      {
+        "model": "weekday/hour median",
+        "validation_mae": 3.213709677419355,
+        "test_mae": 4.588216145833333,
+        "test_rmse": 8.376467144501712
+      },
+      {
+        "model": "Extra Trees",
+        "validation_mae": 3.3368392288217557,
+        "test_mae": 4.7388749391281655,
+        "test_rmse": 8.259715286378704
+      },
+      {
+        "model": "Random Forest",
+        "validation_mae": 3.362838149137264,
+        "test_mae": 4.716621108895126,
+        "test_rmse": 8.32093329889911
+      },
+      {
+        "model": "XGBoost",
+        "validation_mae": 3.385573148727417,
+        "test_mae": 4.588018894195557,
+        "test_rmse": 7.7590586726481
+      },
+      {
+        "model": "Gradient Boosting",
+        "validation_mae": 3.614239453264458,
+        "test_mae": 4.739300191748321,
+        "test_rmse": 7.8485610650860975
+      },
+      {
+        "model": "global median",
+        "validation_mae": 7.827956989247312,
+        "test_mae": 7.652994791666667,
+        "test_rmse": 11.488076926027844
+      }
+    ],
+    "target_mean_test": 7.662109375,
+    "target_median_test": 2.0
+  },
+  "delay": {
+    "winner": "weekday/hour median",
+    "train_rows": 21288,
+    "validation_rows": 6261,
+    "refit_rows": 27549,
+    "calibration_rows": 5971,
+    "test_rows": 11729,
+    "baseline_mae": 36.61897860005116,
+    "model_mae": 36.61897860005116,
+    "rmse": 91.73938080760395,
+    "interval_coverage": 0.7740642851052946,
+    "interval_halfwidth": 41.0,
+    "comparison": [
+      {
+        "model": "weekday/hour median",
+        "validation_mae": 35.74452962785497,
+        "test_mae": 36.61897860005116,
+        "test_rmse": 91.73938080760395
+      },
+      {
+        "model": "Histogram Gradient Boosting",
+        "validation_mae": 35.88546561608584,
+        "test_mae": 35.25864232497442,
+        "test_rmse": 91.08783874140103
+      },
+      {
+        "model": "LightGBM",
+        "validation_mae": 35.99461731756078,
+        "test_mae": 35.2033177958589,
+        "test_rmse": 91.360745137846
+      },
+      {
+        "model": "CatBoost",
+        "validation_mae": 36.599791307094506,
+        "test_mae": 35.332711325427056,
+        "test_rmse": 91.17242944961146
+      },
+      {
+        "model": "Gradient Boosting",
+        "validation_mae": 36.649907710218315,
+        "test_mae": 35.298727245364425,
+        "test_rmse": 91.49125679793119
+      },
+      {
+        "model": "XGBoost",
+        "validation_mae": 37.059988791446415,
+        "test_mae": 35.28016548760865,
+        "test_rmse": 91.58922577427646
+      },
+      {
+        "model": "Extra Trees",
+        "validation_mae": 37.75099438433714,
+        "test_mae": 37.4079459743357,
+        "test_rmse": 88.31615213049328
+      },
+      {
+        "model": "global median",
+        "validation_mae": 37.896661875099824,
+        "test_mae": 36.18620513257737,
+        "test_rmse": 92.99122847678129
+      },
+      {
+        "model": "Random Forest",
+        "validation_mae": 37.9695256535739,
+        "test_mae": 37.67175278272124,
+        "test_rmse": 88.61652772251266
+      }
+    ],
+    "target_mean_test": 51.1880808253048,
+    "target_median_test": 32.0
+  },
+  "versions": {
+    "python": "3.13.5",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  }
+}

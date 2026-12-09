@@ -1,0 +1,23 @@
+{
+  "source": "HospitalOPD-noname.csv (user supplied)",
+  "sha256": "07d0096b6e3fcff78f94afa6d5aeffeeb2566f59902eccc03da209a3b6502720",
+  "raw_rows": 62422,
+  "unique_appointments": 49912,
+  "unique_patients": 39442,
+  "unique_prescription_orders": 50568,
+  "appointment_min": "2024-04-25 11:12:00",
+  "appointment_max": "2026-04-07 08:03:00",
+  "missing_first_prescription": 11,
+  "negative_delay": 5,
+  "delay_over_24h": 317,
+  "zero_order_duration": 33506,
+  "negative_order_duration": 49,
+  "missing_order_duration": 13,
+  "valid_order_duration_count": 50555,
+  "observed_days": 217,
+  "missing_days_in_window": 1,
+  "window_appointments": 45504,
+  "delay_eligible": 45249,
+  "delay_excluded": 255,
+  "note": "Sep 2025 onward due to abrupt earlier volume change; exclude partial last day. Hours with no records on observed dates counted as zero; wholly missing dates excluded. Appointment start is recorded event, not confirmed physical arrival. Delay is first prescription start minus appointment start, not validated queue wait. Cohort restricts delay to 0\u20131440 minutes; out-of-range and missing excluded. No actual staffing or consultation duration labels."
+}

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.sqlite3
+*.sqlite3-*
+*.db
+.env
+.env.*
+!.env.example
+*.csv
+!data/synthetic_arrivals.csv
+*.log
+*.zip
+*.tmp
+.DS_Store
+Thumbs.db

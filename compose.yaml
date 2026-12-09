@@ -1,0 +1,23 @@
+services:
+  careflow:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      CAREFLOW_MODE: ${CAREFLOW_MODE:-demo}
+      CAREFLOW_PUBLIC: ${CAREFLOW_PUBLIC:-0}
+      CAREFLOW_ORIGIN: ${CAREFLOW_ORIGIN:-}
+      CAREFLOW_SESSION_SECRET: ${CAREFLOW_SESSION_SECRET:-}
+      CAREFLOW_STAFF_TOKEN: ${CAREFLOW_STAFF_TOKEN:-}
+      CAREFLOW_ADMIN_TOKEN: ${CAREFLOW_ADMIN_TOKEN:-}
+    volumes:
+      - careflow_state:/state
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: unless-stopped
+volumes:
+  careflow_state:

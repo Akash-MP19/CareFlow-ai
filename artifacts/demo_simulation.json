@@ -1,0 +1,60 @@
+{
+  "baseline": {
+    "patients": 96.96,
+    "mean_wait": 70.97,
+    "p90_wait": 173.06,
+    "completed_by_close": 60.58,
+    "overtime": 245.53,
+    "stage_wait": [
+      0.82,
+      4.68,
+      96.09
+    ],
+    "utilization": [
+      58.72,
+      80.88,
+      90.42
+    ],
+    "mean_wait_run_range": [
+      36.75,
+      122.62
+    ]
+  },
+  "optimized": {
+    "patients": 96.96,
+    "mean_wait": 12.93,
+    "p90_wait": 25.66,
+    "completed_by_close": 82.75,
+    "overtime": 76.36,
+    "stage_wait": [
+      6.66,
+      2.46,
+      5.59
+    ],
+    "utilization": [
+      85.67,
+      79.64,
+      77.15
+    ],
+    "mean_wait_run_range": [
+      2.84,
+      24.86
+    ]
+  },
+  "baseline_staff": [
+    3,
+    6,
+    1
+  ],
+  "optimized_staff": [
+    2,
+    6,
+    2
+  ],
+  "wait_reduction_pct": 81.78,
+  "evaluated_candidates": 3,
+  "selection_runs": 12,
+  "evaluation_runs": 24,
+  "provenance": "Synthetic discrete-event scenario; paired seeds; no observed hospital savings",
+  "constraints": "Doctors fixed; counter staff total fixed unless extra approved; FCFS; no clinical prioritization; counter workers assumed cross-trained."
+}

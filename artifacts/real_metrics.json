@@ -1,0 +1,588 @@
+{
+  "provenance": "Real historical HospitalOPD; same previously reported retrospective test period. No new independent test. Simulator uses synthetic service assumptions.",
+  "split": "Fold 1: Sep\u2013Oct train / Nov validate; fold 2: Sep\u2013Nov train / Dec validate. Refit Sep\u2013Dec; calibrate Jan; retrospective test Feb 1\u2013Apr 6 2026.",
+  "baseline": "Mean of two monthly validation MAEs selects model and blend weights. Test not used by training script; already seen in v0.2, so not fresh external validation.",
+  "audit": {
+    "source": "HospitalOPD-noname.csv (user supplied)",
+    "sha256": "07d0096b6e3fcff78f94afa6d5aeffeeb2566f59902eccc03da209a3b6502720",
+    "raw_rows": 62422,
+    "unique_appointments": 49912,
+    "unique_patients": 39442,
+    "unique_prescription_orders": 50568,
+    "appointment_min": "2024-04-25 11:12:00",
+    "appointment_max": "2026-04-07 08:03:00",
+    "missing_first_prescription": 11,
+    "negative_delay": 5,
+    "delay_over_24h": 317,
+    "zero_order_duration": 33506,
+    "negative_order_duration": 49,
+    "missing_order_duration": 13,
+    "valid_order_duration_count": 50555,
+    "observed_days": 217,
+    "missing_days_in_window": 1,
+    "window_appointments": 45504,
+    "delay_eligible": 45249,
+    "delay_excluded": 255,
+    "note": "Sep 2025 onward due to abrupt earlier volume change; exclude partial last day. Hours with no records on observed dates counted as zero; wholly missing dates excluded. Appointment start is recorded event, not confirmed physical arrival. Delay is first prescription start minus appointment start, not validated queue wait. Cohort restricts delay to 0\u20131440 minutes; out-of-range and missing excluded. No actual staffing or consultation duration labels."
+  },
+  "trials_per_family": 6,
+  "arrival": {
+    "winner": "Validation-weighted ensemble",
+    "train_rows": 1464,
+    "validation_rows": 1464,
+    "refit_rows": 2928,
+    "calibration_rows": 744,
+    "test_rows": 1536,
+    "baseline_mae": 4.588216145833333,
+    "model_mae": 4.536461054123204,
+    "rmse": 8.139801966227676,
+    "interval_coverage": 0.7057291666666666,
+    "interval_halfwidth": 4.86015688142108,
+    "comparison": [
+      {
+        "model": "Validation-weighted ensemble",
+        "validation_mae": 3.0376129771844376,
+        "fold_mae": [
+          2.9613030915379923,
+          3.113922862830883
+        ],
+        "test_mae": 4.536461054123204,
+        "test_rmse": 8.139801966227676
+      },
+      {
+        "model": "Tuned LightGBM",
+        "validation_mae": 3.0401837716341253,
+        "fold_mae": [
+          2.9585922538404943,
+          3.1217752894277564
+        ],
+        "test_mae": 4.539522034928811,
+        "test_rmse": 8.199963408228413
+      },
+      {
+        "model": "Equal-weight ensemble",
+        "validation_mae": 3.041599339227406,
+        "fold_mae": [
+          2.9776310172143896,
+          3.105567661240422
+        ],
+        "test_mae": 4.533988792508528,
+        "test_rmse": 8.125193957601413
+      },
+      {
+        "model": "Tuned Histogram Gradient Boosting",
+        "validation_mae": 3.055560610739334,
+        "fold_mae": [
+          2.9848258081518226,
+          3.1262954133268455
+        ],
+        "test_mae": 4.537197568648394,
+        "test_rmse": 7.99099446661976
+      },
+      {
+        "model": "LightGBM",
+        "validation_mae": 3.0669036214690246,
+        "fold_mae": [
+          3.00073659477061,
+          3.1330706481674397
+        ],
+        "test_mae": 4.5221490254823165,
+        "test_rmse": 8.003581736923175
+      },
+      {
+        "model": "Histogram Gradient Boosting",
+        "validation_mae": 3.080883164245634,
+        "fold_mae": [
+          3.005514711731642,
+          3.156251616759626
+        ],
+        "test_mae": 4.5481441058012555,
+        "test_rmse": 8.159644111607292
+      },
+      {
+        "model": "Tuned XGBoost",
+        "validation_mae": 3.0854331254959106,
+        "fold_mae": [
+          3.032926082611084,
+          3.1379401683807373
+        ],
+        "test_mae": 4.5441670417785645,
+        "test_rmse": 8.230707904688678
+      },
+      {
+        "model": "CatBoost",
+        "validation_mae": 3.1064079494094354,
+        "fold_mae": [
+          3.015433787112146,
+          3.197382111706725
+        ],
+        "test_mae": 4.506234997527827,
+        "test_rmse": 7.9198705933373414
+      },
+      {
+        "model": "Tuned CatBoost",
+        "validation_mae": 3.145304135757935,
+        "fold_mae": [
+          3.1036165127905395,
+          3.1869917587253305
+        ],
+        "test_mae": 4.514583410305828,
+        "test_rmse": 7.715954123724213
+      },
+      {
+        "model": "weekday/hour median",
+        "validation_mae": 3.1613687275985667,
+        "fold_mae": [
+          3.109027777777778,
+          3.213709677419355
+        ],
+        "test_mae": 4.588216145833333,
+        "test_rmse": 8.376467144501712
+      },
+      {
+        "model": "XGBoost",
+        "validation_mae": 3.27495801448822,
+        "fold_mae": [
+          3.1643428802490234,
+          3.385573148727417
+        ],
+        "test_mae": 4.588018894195557,
+        "test_rmse": 7.7590586726481
+      },
+      {
+        "model": "Extra Trees",
+        "validation_mae": 3.37913785053935,
+        "fold_mae": [
+          3.4214364722569446,
+          3.3368392288217557
+        ],
+        "test_mae": 4.7388749391281655,
+        "test_rmse": 8.259715286378702
+      },
+      {
+        "model": "Random Forest",
+        "validation_mae": 3.4228786887287566,
+        "fold_mae": [
+          3.482919228320249,
+          3.362838149137264
+        ],
+        "test_mae": 4.716621108895126,
+        "test_rmse": 8.32093329889911
+      },
+      {
+        "model": "Gradient Boosting",
+        "validation_mae": 3.5884815578024396,
+        "fold_mae": [
+          3.5627236623404213,
+          3.614239453264458
+        ],
+        "test_mae": 4.739300191748321,
+        "test_rmse": 7.8485610650860975
+      },
+      {
+        "model": "global median",
+        "validation_mae": 7.985506272401434,
+        "fold_mae": [
+          8.143055555555556,
+          7.827956989247312
+        ],
+        "test_mae": 7.652994791666667,
+        "test_rmse": 11.488076926027844
+      }
+    ],
+    "tuning": {
+      "Tuned LightGBM": {
+        "params": {
+          "learning_rate": 0.04890900982059251,
+          "n_estimators": 160,
+          "num_leaves": 23,
+          "min_child_samples": 45,
+          "reg_lambda": 0.20513382630874505
+        },
+        "trials": 6,
+        "best_cv_mae": 3.0401837716341253,
+        "trial_scores": [
+          3.0401837716341253,
+          3.601452008060099,
+          3.0557041699600527,
+          3.097867676453919,
+          3.1791422496132684,
+          3.0893500907716334
+        ]
+      },
+      "Tuned CatBoost": {
+        "params": {
+          "learning_rate": 0.03626593425349641,
+          "iterations": 120,
+          "depth": 6,
+          "l2_leaf_reg": 3.3241893704695276
+        },
+        "trials": 6,
+        "best_cv_mae": 3.145304135757935,
+        "trial_scores": [
+          3.1734347678086863,
+          4.89583747146987,
+          3.4078839781582335,
+          3.7210281707961657,
+          3.145304135757935,
+          3.2538314486285618
+        ]
+      },
+      "Tuned XGBoost": {
+        "params": {
+          "learning_rate": 0.0861106033175857,
+          "n_estimators": 120,
+          "max_depth": 5,
+          "min_child_weight": 5,
+          "reg_lambda": 9.65440094312842
+        },
+        "trials": 6,
+        "best_cv_mae": 3.0854331254959106,
+        "trial_scores": [
+          3.2170581817626953,
+          3.715180277824402,
+          3.1252152919769287,
+          3.9136412143707275,
+          4.26183557510376,
+          3.0854331254959106
+        ]
+      },
+      "Tuned Histogram Gradient Boosting": {
+        "params": {
+          "learning_rate": 0.025939276505972095,
+          "max_iter": 120,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 30,
+          "l2_regularization": 0.23102018878452935
+        },
+        "trials": 6,
+        "best_cv_mae": 3.055560610739334,
+        "trial_scores": [
+          3.063653736287593,
+          3.5854020464508394,
+          3.055560610739334,
+          3.4522172308561325,
+          3.2433990491629143,
+          3.112809504162232
+        ]
+      },
+      "Equal-weight ensemble": {
+        "members": {
+          "Tuned LightGBM": 0.3333333333333333,
+          "Tuned Histogram Gradient Boosting": 0.3333333333333333,
+          "Tuned XGBoost": 0.3333333333333333
+        },
+        "search": "Validation-only blend; weights in 0.25 increments plus equal blends"
+      },
+      "Validation-weighted ensemble": {
+        "members": {
+          "Tuned LightGBM": 0.75,
+          "Tuned Histogram Gradient Boosting": 0.25
+        },
+        "search": "Validation-only blend; weights in 0.25 increments plus equal blends"
+      }
+    },
+    "importance": [
+      {
+        "feature_group": "weekday",
+        "mae_increase": 1.2775125434245806
+      },
+      {
+        "feature_group": "hour",
+        "mae_increase": 6.1386989341415825
+      }
+    ],
+    "target_mean_test": 7.662109375,
+    "target_median_test": 2.0
+  },
+  "delay": {
+    "winner": "Validation-weighted ensemble",
+    "train_rows": 15252,
+    "validation_rows": 12297,
+    "refit_rows": 27549,
+    "calibration_rows": 5971,
+    "test_rows": 11729,
+    "baseline_mae": 36.61897860005116,
+    "model_mae": 35.35698972138254,
+    "rmse": 90.7673963074807,
+    "interval_coverage": 0.7767925654360985,
+    "interval_halfwidth": 40.573219136360514,
+    "comparison": [
+      {
+        "model": "Validation-weighted ensemble",
+        "validation_mae": 34.56002061061017,
+        "fold_mae": [
+          33.55060731195001,
+          35.56943390927032
+        ],
+        "test_mae": 35.35698972138254,
+        "test_rmse": 90.7673963074807
+      },
+      {
+        "model": "Tuned Histogram Gradient Boosting",
+        "validation_mae": 34.64872244333982,
+        "fold_mae": [
+          33.584433024342495,
+          35.713011862337154
+        ],
+        "test_mae": 35.290393278945935,
+        "test_rmse": 91.12368217206462
+      },
+      {
+        "model": "Tuned LightGBM",
+        "validation_mae": 34.65412126427749,
+        "fold_mae": [
+          33.5962308838734,
+          35.71201164468158
+        ],
+        "test_mae": 35.225855585358836,
+        "test_rmse": 91.02557128751124
+      },
+      {
+        "model": "Histogram Gradient Boosting",
+        "validation_mae": 34.70066198564669,
+        "fold_mae": [
+          33.62890938800742,
+          35.772414583285965
+        ],
+        "test_mae": 35.21521600190543,
+        "test_rmse": 91.18040170220787
+      },
+      {
+        "model": "Equal-weight ensemble",
+        "validation_mae": 34.79632398693989,
+        "fold_mae": [
+          33.66266508711906,
+          35.92998288676072
+        ],
+        "test_mae": 35.242869151689526,
+        "test_rmse": 91.16019652400853
+      },
+      {
+        "model": "weekday/hour median",
+        "validation_mae": 34.817841354682955,
+        "fold_mae": [
+          33.891153081510936,
+          35.74452962785497
+        ],
+        "test_mae": 36.61897860005116,
+        "test_rmse": 91.73938080760395
+      },
+      {
+        "model": "LightGBM",
+        "validation_mae": 34.85957174651031,
+        "fold_mae": [
+          33.72452617545985,
+          35.99461731756078
+        ],
+        "test_mae": 35.2033177958589,
+        "test_rmse": 91.36074513784598
+      },
+      {
+        "model": "Tuned XGBoost",
+        "validation_mae": 35.21196340728492,
+        "fold_mae": [
+          33.95697929078653,
+          36.46694752378331
+        ],
+        "test_mae": 35.33334353724469,
+        "test_rmse": 91.53650285045241
+      },
+      {
+        "model": "CatBoost",
+        "validation_mae": 35.28431014100849,
+        "fold_mae": [
+          33.81909665805078,
+          36.7495236239662
+        ],
+        "test_mae": 35.306821926314775,
+        "test_rmse": 91.01585400567161
+      },
+      {
+        "model": "Gradient Boosting",
+        "validation_mae": 35.31787750311241,
+        "fold_mae": [
+          33.985847296006504,
+          36.649907710218315
+        ],
+        "test_mae": 35.298727245364425,
+        "test_rmse": 91.49125679793119
+      },
+      {
+        "model": "Tuned CatBoost",
+        "validation_mae": 35.45706434444193,
+        "fold_mae": [
+          34.03363164030767,
+          36.8804970485762
+        ],
+        "test_mae": 35.345113685790935,
+        "test_rmse": 91.43733166890448
+      },
+      {
+        "model": "XGBoost",
+        "validation_mae": 35.57258162764934,
+        "fold_mae": [
+          34.08517446385226,
+          37.059988791446415
+        ],
+        "test_mae": 35.28016548760865,
+        "test_rmse": 91.58922577427646
+      },
+      {
+        "model": "Extra Trees",
+        "validation_mae": 36.00287655678848,
+        "fold_mae": [
+          34.254758729239825,
+          37.75099438433714
+        ],
+        "test_mae": 37.4079459743357,
+        "test_rmse": 88.31615213049328
+      },
+      {
+        "model": "Random Forest",
+        "validation_mae": 36.21693206931296,
+        "fold_mae": [
+          34.487241139582906,
+          37.94662299904301
+        ],
+        "test_mae": 37.69224262566618,
+        "test_rmse": 88.641903155094
+      },
+      {
+        "model": "global median",
+        "validation_mae": 36.576644390167544,
+        "fold_mae": [
+          35.25662690523526,
+          37.896661875099824
+        ],
+        "test_mae": 36.18620513257737,
+        "test_rmse": 92.99122847678129
+      }
+    ],
+    "tuning": {
+      "Tuned LightGBM": {
+        "params": {
+          "learning_rate": 0.04890900982059251,
+          "n_estimators": 160,
+          "num_leaves": 23,
+          "min_child_samples": 45,
+          "reg_lambda": 0.20513382630874505
+        },
+        "trials": 6,
+        "best_cv_mae": 34.65412126427749,
+        "trial_scores": [
+          34.65412126427749,
+          34.963466199379766,
+          34.70569402760168,
+          34.78872814233679,
+          34.81643340580737,
+          34.721388188352805
+        ]
+      },
+      "Tuned CatBoost": {
+        "params": {
+          "learning_rate": 0.03626593425349641,
+          "iterations": 120,
+          "depth": 6,
+          "l2_leaf_reg": 3.3241893704695276
+        },
+        "trials": 6,
+        "best_cv_mae": 35.45706434444193,
+        "trial_scores": [
+          35.481561363266565,
+          35.8326371701748,
+          35.603060294898945,
+          35.71951869829157,
+          35.45706434444193,
+          35.46464039683085
+        ]
+      },
+      "Tuned XGBoost": {
+        "params": {
+          "learning_rate": 0.04890900982059251,
+          "n_estimators": 120,
+          "max_depth": 4,
+          "min_child_weight": 25,
+          "reg_lambda": 0.20513382630874505
+        },
+        "trials": 6,
+        "best_cv_mae": 35.21196340728492,
+        "trial_scores": [
+          35.21196340728492,
+          35.7270516558212,
+          35.57039829920684,
+          35.78752998365532,
+          35.655423544134514,
+          35.44987333946804
+        ]
+      },
+      "Tuned Histogram Gradient Boosting": {
+        "params": {
+          "learning_rate": 0.025939276505972095,
+          "max_iter": 120,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 30,
+          "l2_regularization": 0.23102018878452935
+        },
+        "trials": 6,
+        "best_cv_mae": 34.64872244333982,
+        "trial_scores": [
+          34.68453499205418,
+          35.024689807675315,
+          34.64872244333982,
+          35.07025293161337,
+          34.83040346221598,
+          34.65418714055848
+        ]
+      },
+      "Equal-weight ensemble": {
+        "members": {
+          "Tuned Histogram Gradient Boosting": 0.3333333333333333,
+          "Tuned LightGBM": 0.3333333333333333,
+          "Tuned XGBoost": 0.3333333333333333
+        },
+        "search": "Validation-only blend; weights in 0.25 increments plus equal blends"
+      },
+      "Validation-weighted ensemble": {
+        "members": {
+          "Tuned Histogram Gradient Boosting": 0.25,
+          "Tuned LightGBM": 0.5,
+          "weekday/hour median": 0.25
+        },
+        "search": "Validation-only blend; weights in 0.25 increments plus equal blends"
+      }
+    },
+    "importance": [
+      {
+        "feature_group": "weekday",
+        "mae_increase": 0.7919228161281353
+      },
+      {
+        "feature_group": "hour",
+        "mae_increase": 1.9994275658747114
+      },
+      {
+        "feature_group": "minute",
+        "mae_increase": 0.5791491750868687
+      }
+    ],
+    "target_mean_test": 51.1880808253048,
+    "target_median_test": 32.0
+  },
+  "versions": {
+    "python": "3.13.5",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  },
+  "prior_version": {
+    "arrival": {
+      "winner": "LightGBM",
+      "model_mae": 4.5221490254823165
+    },
+    "delay": {
+      "winner": "weekday/hour median",
+      "model_mae": 36.61897860005116
+    }
+  }
+}

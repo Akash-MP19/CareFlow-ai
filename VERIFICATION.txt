@@ -1,0 +1,61 @@
+CareFlow AI v0.4.1 — usability and release verification
+Base release: v0.4.0 (includes v0.3.1 models, independent product branding and security hardening).
+
+Automated API/security suite:
+.........................                                                [100%]
+25 passed in 21.13s
+All original 25 tests passed. Python compilation, JavaScript syntax, unique DOM IDs and direct JS ID references: passed.
+
+Chromium offline/in-process browser harness (real frontend and actual FastAPI TestClient, separate test cookies; browser network fetch replaced by a test bridge):
+PASS overview and accessible chart table
+PASS next-hour prediction, stale input reset and simulation
+PASS patient, staff, queue order, completion and error recovery
+PASS model lab and evidence
+PASS mobile navigation, responsive widths, separate browser session and themes
+PASS no uncaught browser errors
+Exit status: 0
+After the browser pass, corrected a simulation percentile label to describe the average across runs and removed button background transitions to avoid momentary low contrast on theme changes. Syntax checked after the changes.
+
+Network browser check: NOT PASSED — local server responded to HTTP health request, but browser navigation was blocked by the environment. The offline harness does not validate HTTP navigation, real cookie transport, CSP enforcement or production HTTPS. Windows runtime, Docker runtime, GitHub Actions, real-user usability study, formal accessibility audit and hosted deployment not tested. No production or clinical readiness claim.
+
+Changed files:
+README.md
+app.py
+static/app.js
+static/index.html
+static/style.css
+VERIFICATION.txt
+
+Unchanged files: 30 (byte-for-byte SHA-256 checked).
+No original file removed. No new model training or benchmark changes.
+Preserved file hashes:
+56d63ee8a87c5e902a5b7ce4f19104b459246f6ea796df883d354e7a13f331d1  .dockerignore
+9de31282c34d18e90990caf03c2f24f5acca006f17d28527be0b4e23095ef016  .env.example
+3d3cf077f3658e42dbd97cb4cff6e3275759eb1d4be090511e7a7442bf29e1de  .github/workflows/verify.yml
+cddac77d56704607c45d4920eb1334d62e14af18d1e6e8f182864f2bfc04933e  .gitignore
+5a135a124f6eef60235fb561b19670f62cb154bfb5a8a97dd6aeb8cb144f2ac5  DEPLOYMENT.md
+80b40ac2fbc70f96c970442e63b652136d53cca1b9b6419a6d49a6f1c508192c  Dockerfile
+10198abf31dee8bf029a7c52af8a1700a2ea85276e7439afcce5aa4785c425e4  artifacts/demo_simulation.json
+7d0bbe7834dc9de1092f18e0740b16d01ae7e6c7b535b8053a5060bc34c4f419  artifacts/metrics.json
+10d34a57d5fe91b47bc946d6752381be22a5db2dc1eb8699269e48d60db9b58b  artifacts/next_hour.joblib
+c81ea2a28b442654a0fd1e44b1f5d096682feed2f49ab7f12cb278536867a6af  artifacts/next_metrics.json
+8611166134bfcd0a6f3f9386f4f019e862391003425ad1f64875ac4a6b9d3190  artifacts/real_arrival.joblib
+149943d48bfe32da44535531e83bc3cf857e07aec0ad758cb972b4f28e8ab751  artifacts/real_audit.json
+fd9195490816aa3f5c4f88381f0e84849ac2fb9981e58b6e0c35324ccd01363a  artifacts/real_delay.joblib
+c8830e4af914cddc8a2b321093cf19ae7e400496b24801492fb0fdf4f3d15492  artifacts/real_metrics.json
+6b266bfc7f1ac6f0151602362952c880a0425f685de3ff2c22824fdd8b942c9a  artifacts/test_results.txt
+d39216204a29d1ca972bb25b3ef0cb473610ad6e16ed03cf55e24d4668f501e7  artifacts/v02_metrics.json
+792fb13e82c10152076be89f08253b95d1a1b54a1489989363b791b490222114  audit_public_data.py
+6836181ddfeafa20bf6a96e2bc357e2f4d120e1befaa48c6e222da0e35762d61  compose.yaml
+d8c73f87164faeb3c9cf33026cec979d2dedaed33cf8bd17ab131cad9667d79a  data/synthetic_arrivals.csv
+77f0c2c712f3ff15b171620f959375432537bd7973ac2c26a274cd7a0cc9d283  engine.py
+f54453648a4a1460f629d0f9b0bf5a8f139f457e4eaf57f741366dbbcf7e03ca  real_engine.py
+e5e126e8c199439d71b1e8f44ca5789fb9f61548c7a745edb7e2d65ae1e05a88  requirements.txt
+869adff310edc00f59463e6e7678a48373d19c2974a566da00d6b33f5659c548  security.py
+2dbe0b78595b796f00de3e382c585da385f9ae8c1eb025000baa5242f0f8cd2b  setup_windows.cmd
+5e6cf320a2db50bdd7fe208c5b00137914ee2eae18cb6a5f69c7933891919fad  start_windows.cmd
+f40e87d68f523f2733c95b82062de59d1e6102fb773d3033aca8c5490bafd03e  tests/test_app.py
+2d2b7201634cb3d33ac05d263dbf50532f396b4624768b4ffe5f9cf888329de0  tests/test_security.py
+c746f3af50bff397828011f46ecf80e4fd79a93a63628cc0286c253a09c2679f  train_next.py
+ad659e44249a321d35c50a53e7b1473f2751611961b4f509de3e1835643f62c5  train_real.py
+33d530bac990fc91efc24e16d72091a85f0605181f96ba2381d72d29cdc5a7d5  train_tuned.py

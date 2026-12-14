@@ -1,5 +1,7 @@
 # CareFlow AI — Adaptive Hospital Operations Intelligence
 
+[Live Demo](https://careflow-ai-0frm.onrender.com/)
+
 **v0.4.1 · Accessible operations workspace and isolated research demo**
 
 Evidence-led. Human-supervised.

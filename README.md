@@ -10,6 +10,54 @@ CareFlow AI is an independent healthcare operations intelligence platform for ou
 
 ---
 
+## Try the staffing simulator (one synthetic scenario)
+
+This reproducible example tests whether shifting one administrative counter from registration to the pharmacy desk reduces simulated queue wait time while keeping doctor staffing fixed. **All numbers below are from a single synthetic discrete-event scenario — not measured hospital savings or clinical guidance.** It does not require the historical CSV or the bundled `.joblib` models to run.
+
+**Start the server locally (Windows PowerShell, from repo root):**
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+**Run via API (PowerShell, separate window):**
+
+```powershell
+$session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/session" -WebSession $session | Out-Null
+$body = @{
+  demand_source = "manual"
+  rate          = 25
+  hours         = 4
+  registration  = 3
+  doctors       = 6
+  pharmacy      = 1
+  extra         = 0
+  dow           = 0
+  hour          = 10
+} | ConvertTo-Json
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/simulate" -Method Post -WebSession $session -ContentType "application/json" -Body $body
+```
+
+**Or run via UI:** Open `http://127.0.0.1:8000`, select **Plan staffing**, keep the defaults (**Enter expected demand**, `25` arrivals/hour, `4` operating hours, `3` registration counters, `6` doctors, `1` pharmacy desk counter, `0` extra staff), and click **Compare staffing plans**.
+
+**Expected output (synthetic, paired seeds `0–11` for selection and `100–123` for evaluation; matches `artifacts/demo_simulation.json` numeric values):**
+
+| Metric | Baseline | Optimized | Change |
+|---|---:|---:|---:|
+| Counter / doctor allocation (`[reg, doctors, pharmacy]`) | `[3, 6, 1]` | `[2, 6, 2]` | 1 counter shifted; doctors fixed at `6` |
+| Simulated mean total wait | `70.97 min` | `12.93 min` | `-81.78%` |
+| Simulated mean P90 wait (across 24 runs) | `173.06 min` | `25.66 min` | `-147.40 min` |
+| Mean completed by close (of `96.96` mean arrivals) | `60.58` | `82.75` | `+22.17` |
+
+- **What changed:** Reallocating one cross-trained administrative counter from registration to the pharmacy desk relieves the pharmacy bottleneck (stage wait `96.09 min` → `5.59 min`) while slightly increasing registration wait (`0.82 min` → `6.66 min`).
+- **Provenance note:** Uses service times from the in-memory synthetic model `engine.forecast(0, 10)` (`[4.4, 13.0, 6.6]` minutes). Every numeric field in `artifacts/demo_simulation.json` reproduces identically (the saved file's `constraints` text omits the phrase `(up to approved budget)` added later in `engine.py`).
+- **Runs without historical models:** If `real_arrival.joblib`, `real_delay.joblib`, or `next_hour.joblib` are absent, startup still succeeds for synthetic forecasting, queue workflows, and `demand_source="manual"` simulations. `/api/health` reports `historical_models_available: false`, and historical endpoints return `503`.
+
+**Report a problem:** Open an issue at <https://github.com/Akash-MP19/CareFlow-ai/issues> with the version (`v0.4.1`), your synthetic inputs, the expected result, and the actual result. **Do not include personal or medical data.**
+
+---
+
 ## Quick start
 
 ### Clone the repository
@@ -46,6 +94,16 @@ Then open **http://127.0.0.1:8000** (interactive local API docs at **http://127.
 - Startup fits a small synthetic benchmark in memory (`engine.py`) and loads the three historical model artifacts (`real_engine.py`).
 - Default mode is an isolated anonymous browser demo with a signed 4-hour `HttpOnly`, `SameSite=Strict` session cookie (`cf_demo`). All six workspaces are accessible within that isolated session; separate browsers cannot view or modify each other's queue.
 - Optional **private mode** (`CAREFLOW_MODE=private`) for trusted localhost use requires environment-provided `CAREFLOW_STAFF_TOKEN` and `CAREFLOW_ADMIN_TOKEN` (minimum 24 characters each, distinct).
+
+### Installation and verification status
+
+| Environment / Path | Status | Evidence / Notes |
+|---|---|---|
+| **Windows x64, Python 3.12.10** (`.venv`) | **Locally verified** | Existing `.venv`: `pip check`, `compileall`, `node --check static/app.js`, `pytest`, startup, `/api/real/forecast`, and synthetic `/api/simulate` tested. |
+| **Ubuntu (`ubuntu-latest`), Python 3.12** | **CI workflow configured** | `.github/workflows/verify.yml` runs `pip install -r requirements.txt`, `pip check`, `compileall`, `node --check static/app.js`, and `pytest -q`. Ubuntu CI does **not** verify Windows. |
+| **Windows x64, Python 3.11 / 3.13** | **Unverified** | Listed in `setup_windows.cmd` (models trained on Python `3.13.5` per `artifacts/v02_metrics.json`), not locally tested in this session. |
+| **Docker Compose** (`docker compose up --build`) | **Unverified locally** | Docker CLI and Compose v5.8.1 are installed, but the Docker Desktop Linux engine daemon was not running during verification. |
+| **Hosted live demo** (<https://careflow-ai-0frm.onrender.com/>) | **Unverified in this session** | Link added on `origin/main` (`d1f94e8`); not tested in a browser during this local review. |
 
 ---
 
@@ -167,8 +225,26 @@ Complete OpenAPI schemas are available locally at `/docs` and `/openapi.json` (a
 
 ---
 
+## Licensing and provenance
+
+> [!IMPORTANT]
+> **No root `LICENSE` file is currently present in this repository.** Redistribution and reuse terms for the original code and bundled model artifacts have not yet been finalized by the maintainer. Do **not** assume that a future code license covers external data or trained model files.
+
+| Asset | In repo? | Source / generation | Confirmed reuse terms / status |
+|---|---|---|---|
+| **Original code** (`app.py`, `security.py`, `engine.py`, `real_engine.py`, `train_*.py`, `audit_public_data.py`, `static/`, `tests/`, scripts) | Yes | Authored in `Akash-MP19/CareFlow-ai` | **Pending:** maintainer to select license and confirm copyright holder before adding root `LICENSE`. |
+| **`data/synthetic_arrivals.csv`** (`1,440` rows) | Yes | Deterministically generated by `engine.generate()[0]` (`seed=42`, verified identical to CSV) | Synthetic data; no patient records. Covered once maintainer confirms licensing. |
+| **Historical training CSV** (`HospitalOPD-noname.csv`, SHA-256 in `artifacts/real_audit.json`) | **No** | User-supplied CSV. README/UI reference <https://data.mendeley.com/datasets/j2hd2239dr/1> as a **candidate match** (exact source match not independently verified) | **Unresolved / not redistributed.** Verify exact origin and dataset license before any redistribution. |
+| **`artifacts/real_arrival.joblib`** (`181,480` bytes) | Yes | Trained on the historical CSV via `train_tuned.py` (`Validation-weighted ensemble`) | **Requires maintainer confirmation** of redistribution rights given upstream CSV provenance uncertainty. |
+| **`artifacts/real_delay.joblib`** (`249,409` bytes) | Yes | Trained on the historical CSV via `train_tuned.py` (`Validation-weighted ensemble`) | **Requires maintainer confirmation** of redistribution rights given upstream CSV provenance uncertainty. |
+| **`artifacts/next_hour.joblib`** (`186,475` bytes) | Yes | Trained on the historical CSV via `train_next.py` (`Weighted lag ensemble`) | **Requires maintainer confirmation** of redistribution rights given upstream CSV provenance uncertainty. |
+
+All existing assets remain in place for maintainer review. Even if historical `.joblib` files are omitted, the synthetic simulator and anonymous queue workflows continue to start and run (see *Try the staffing simulator* above).
+
+---
+
 ## Verification and deployment
 
-- **Automated tests:** `python -m pytest -q` passes **25 tests** across `tests/test_app.py` and `tests/test_security.py`, alongside Python bytecode compilation (`python -m compileall -q`) and JavaScript syntax verification (`node --check static/app.js`).
+- **Automated tests:** `python -m pytest -q` passes **26 tests** across `tests/test_app.py` and `tests/test_security.py` (including `test_synthetic_without_historical_models`), alongside Python bytecode compilation (`python -m compileall -q`) and JavaScript syntax verification (`node --check static/app.js`).
 - **CI workflow:** Configured in `.github/workflows/verify.yml` (Python 3.12 on `ubuntu-latest`).
 - **Deployment:** Read [DEPLOYMENT.md](DEPLOYMENT.md) before exposing the service. Public deployment requires HTTPS, an exact `CAREFLOW_ORIGIN`, and a random 32+ character `CAREFLOW_SESSION_SECRET`, and supports isolated anonymous demo mode only. See [VERIFICATION.txt](VERIFICATION.txt) for detailed release verification notes and artifact integrity hashes.

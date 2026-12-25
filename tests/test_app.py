@@ -92,3 +92,30 @@ def test_next_hour(client):
     assert client.post('/api/real/next-hour',json={**data,'lag1':-1}).status_code==422
     s=client.post('/api/simulate',headers=admin,json={**data,'demand_source':'recent_counts','historical_hour':10,'hours':1}).json(); assert s['scenario_rate']==p['estimate'] and s['demand_source']=='recent_counts'
     assert client.post('/api/simulate',headers=admin,json={'demand_source':'recent_counts'}).status_code==422
+
+def test_synthetic_without_historical_models(tmp_path, monkeypatch):
+    import real_engine
+    monkeypatch.setattr(real_engine, 'ART', tmp_path)
+    monkeypatch.setattr(module, 'DB', tmp_path / 'no_models.sqlite3')
+    monkeypatch.setattr(module.sec, 'MODE', 'demo')
+    module.sec._buckets.clear()
+    real_engine.load.cache_clear()
+    real_engine.load_next.cache_clear()
+    try:
+        with TestClient(module.app) as c:
+            h = c.get('/api/health').json()
+            assert h['status'] == 'ok' and h['historical_models_available'] is False
+            assert c.get('/api/session').status_code == 200
+            assert c.get('/api/forecast?dow=0&hour=10').json()['provenance'] == 'synthetic-trained models'
+            s = c.post('/api/simulate', json={'demand_source':'manual','rate':25,'hours':4,'registration':3,'doctors':6,'pharmacy':1,'extra':0,'dow':0,'hour':10})
+            assert s.status_code == 200
+            body = s.json()
+            assert body['baseline_staff'] == [3, 6, 1] and body['optimized_staff'] == [2, 6, 2]
+            assert body['baseline']['mean_wait'] == 70.97 and body['optimized']['mean_wait'] == 12.93
+            assert c.get('/api/real/forecast?dow=0&hour=10').status_code == 503
+            assert c.get('/api/real/profile?dow=0').status_code == 503
+            assert c.post('/api/real/next-hour', json={'dow':0,'hour':10,'lag1':24,'lag2':18,'lag3':12}).status_code == 503
+            assert c.post('/api/simulate', json={'demand_source':'historical_pattern','dow':0,'historical_hour':10,'rate':1,'hours':1}).status_code == 503
+    finally:
+        real_engine.load.cache_clear()
+        real_engine.load_next.cache_clear()

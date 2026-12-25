@@ -14,6 +14,8 @@ class GroupMedian(RegressorMixin,BaseEstimator):
  def predict(self,X): return np.array([self.mapping_.get((d,h),self.median_) for d,h in X[['dow','hour']].itertuples(index=False,name=None)])
 @lru_cache(maxsize=2)
 def load(task): return joblib.load(ART/f'real_{task}.joblib')
+def historical_available():
+ return all((ART/name).is_file() for name in ('real_arrival.joblib','real_delay.joblib','next_hour.joblib'))
 def metrics(): return json.loads((ART/'real_metrics.json').read_text())
 def predict(dow,hour,minute=0):
  t=pd.Timestamp('2026-01-05')+pd.Timedelta(days=dow,hours=hour,minutes=minute); result={}

@@ -1,5 +1,7 @@
 # CareFlow AI — Adaptive Hospital Operations Intelligence
 
+**[Download the synthetic-only release (v0.4.2-synthetic)](https://github.com/Akash-MP19/CareFlow-ai/releases/tag/v0.4.2-synthetic)**
+
 [Live Demo](https://careflow-ai-0frm.onrender.com/)
 
 **v0.4.1 · Accessible operations workspace and isolated research demo**

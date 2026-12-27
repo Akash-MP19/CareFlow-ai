@@ -104,7 +104,7 @@ Then open **http://127.0.0.1:8000** (interactive local API docs at **http://127.
 | **Windows x64, Python 3.12.10** (fresh venv & `.venv`) | **Locally verified** | Fresh scratch venv installed from `requirements.txt` + `pip check`, startup, `/api/real/forecast`, and synthetic `/api/simulate` passed; existing `.venv` also passed `compileall`, `node --check static/app.js`, and `pytest -q` (`26 passed`). |
 | **Ubuntu (`ubuntu-latest`), Python 3.12** | **Passing CI** | [Run `51819409781`](https://github.com/Akash-MP19/CareFlow-ai/actions/runs/51819409781) passed (`1m9s`) on commit `d4644d4` via `.github/workflows/verify.yml` (`pip install -r requirements.txt`, `pip check`, `compileall`, `node --check static/app.js`, `pytest -q`). Ubuntu CI does **not** verify Windows. |
 | **Windows x64, Python 3.11 / 3.13** | **Unverified** | Listed in `setup_windows.cmd` (models trained on Python `3.13.5` per `artifacts/v02_metrics.json`), not locally tested in this session. |
-| **Docker Compose** (`docker compose up --build`) | **Unverified locally** | Docker CLI and Compose v5.8.1 are installed, but the Docker Desktop Linux engine daemon was not running during verification. |
+| **Docker Compose** (`docker compose up --build`) | **Verified locally** | A clean Compose build started successfully. The health endpoint reported historical models available, and the default synthetic scenario returned 3/6/1 to 2/6/2 with an 81.78% reduction in simulated mean wait. |
 | **Hosted live demo** (<https://careflow-ai-0frm.onrender.com/>) | **Verified in browser and API** | Default synthetic staffing scenario returned 3/6/1 to 2/6/2 and an 81.78% reduction in simulated mean wait (70.97 to 12.93 minutes). |
 
 ---

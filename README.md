@@ -14,6 +14,8 @@ CareFlow AI is an independent healthcare operations intelligence platform for ou
 
 This reproducible example tests whether shifting one administrative counter from registration to the pharmacy desk reduces simulated queue wait time while keeping doctor staffing fixed. **All numbers below are from a single synthetic discrete-event scenario — not measured hospital savings or clinical guidance.** It does not require the historical CSV or the bundled `.joblib` models to run.
 
+**First time here?** Complete [Quick start](#quick-start) (or run `setup_windows.cmd`) first to create `.venv` and install dependencies.
+
 **Start the server locally (Windows PowerShell, from repo root):**
 
 ```powershell
@@ -54,7 +56,7 @@ Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/simulate" -Method Post -WebSes
 - **Provenance note:** Uses service times from the in-memory synthetic model `engine.forecast(0, 10)` (`[4.4, 13.0, 6.6]` minutes). Every numeric field in `artifacts/demo_simulation.json` reproduces identically (the saved file's `constraints` text omits the phrase `(up to approved budget)` added later in `engine.py`).
 - **Runs without historical models:** If `real_arrival.joblib`, `real_delay.joblib`, or `next_hour.joblib` are absent, startup still succeeds for synthetic forecasting, queue workflows, and `demand_source="manual"` simulations. `/api/health` reports `historical_models_available: false`, and historical endpoints return `503`.
 
-**Report a problem:** Open an issue at <https://github.com/Akash-MP19/CareFlow-ai/issues> with the version (`v0.4.1`), your synthetic inputs, the expected result, and the actual result. **Do not include personal or medical data.**
+**Report a problem:** Open an issue at <https://github.com/Akash-MP19/CareFlow-ai/issues> with the release tag or commit (`git rev-parse --short HEAD`; note that this example and the missing-model fallback postdate `v0.4.1`), your synthetic inputs, the expected result, and the actual result. **Do not include personal or medical data.**
 
 ---
 
@@ -67,9 +69,9 @@ git clone https://github.com/Akash-MP19/CareFlow-ai.git
 cd CareFlow-ai
 ```
 
-### Run on Windows (Python 3.11–3.13, 64-bit)
+### Run on Windows (Python 3.12 x64 verified; 3.11 / 3.13 unverified)
 
-Saved models were trained with Python 3.13.5 (x64). In PowerShell or Command Prompt:
+`setup_windows.cmd` accepts Python 3.11–3.13 (64-bit) and saved models were trained with Python 3.13.5 (x64), but only Windows x64 Python `3.12.10` is verified here. In PowerShell or Command Prompt:
 
 ```powershell
 python -m venv .venv
@@ -99,11 +101,11 @@ Then open **http://127.0.0.1:8000** (interactive local API docs at **http://127.
 
 | Environment / Path | Status | Evidence / Notes |
 |---|---|---|
-| **Windows x64, Python 3.12.10** (`.venv`) | **Locally verified** | Existing `.venv`: `pip check`, `compileall`, `node --check static/app.js`, `pytest`, startup, `/api/real/forecast`, and synthetic `/api/simulate` tested. |
-| **Ubuntu (`ubuntu-latest`), Python 3.12** | **CI workflow configured** | `.github/workflows/verify.yml` runs `pip install -r requirements.txt`, `pip check`, `compileall`, `node --check static/app.js`, and `pytest -q`. Ubuntu CI does **not** verify Windows. |
+| **Windows x64, Python 3.12.10** (fresh venv & `.venv`) | **Locally verified** | Fresh scratch venv installed from `requirements.txt` + `pip check`, startup, `/api/real/forecast`, and synthetic `/api/simulate` passed; existing `.venv` also passed `compileall`, `node --check static/app.js`, and `pytest -q` (`26 passed`). |
+| **Ubuntu (`ubuntu-latest`), Python 3.12** | **Passing CI** | [Run `51819409781`](https://github.com/Akash-MP19/CareFlow-ai/actions/runs/51819409781) passed (`1m9s`) on commit `d4644d4` via `.github/workflows/verify.yml` (`pip install -r requirements.txt`, `pip check`, `compileall`, `node --check static/app.js`, `pytest -q`). Ubuntu CI does **not** verify Windows. |
 | **Windows x64, Python 3.11 / 3.13** | **Unverified** | Listed in `setup_windows.cmd` (models trained on Python `3.13.5` per `artifacts/v02_metrics.json`), not locally tested in this session. |
 | **Docker Compose** (`docker compose up --build`) | **Unverified locally** | Docker CLI and Compose v5.8.1 are installed, but the Docker Desktop Linux engine daemon was not running during verification. |
-| **Hosted live demo** (<https://careflow-ai-0frm.onrender.com/>) | **Unverified in this session** | Link added on `origin/main` (`d1f94e8`); not tested in a browser during this local review. |
+| **Hosted live demo** (<https://careflow-ai-0frm.onrender.com/>) | **Unverified in this session** | The hosted staffing scenario still needs an end-to-end browser check. |
 
 ---
 
@@ -191,7 +193,7 @@ CareFlow-ai/
 ├── artifacts/                 # Pre-trained .joblib models, audit summary, benchmark & simulation JSONs
 ├── data/
 │   └── synthetic_arrivals.csv # Synthetic arrival data (local SQLite DBs excluded via .gitignore)
-├── tests/                     # Automated API, simulation, and security isolation test suites (25 tests)
+├── tests/                     # Automated API, simulation, and security isolation test suites
 ├── .github/workflows/verify.yml # CI check (pip check, compileall, node --check, pytest)
 ├── Dockerfile                 # Non-root container image (UID/GID 10001)
 ├── compose.yaml               # Local Docker Compose setup with read-only rootfs and /state volume
@@ -234,7 +236,7 @@ Complete OpenAPI schemas are available locally at `/docs` and `/openapi.json` (a
 |---|---|---|---|
 | **Original code** (`app.py`, `security.py`, `engine.py`, `real_engine.py`, `train_*.py`, `audit_public_data.py`, `static/`, `tests/`, scripts) | Yes | Authored in `Akash-MP19/CareFlow-ai` | **Pending:** maintainer to select license and confirm copyright holder before adding root `LICENSE`. |
 | **`data/synthetic_arrivals.csv`** (`1,440` rows) | Yes | Deterministically generated by `engine.generate()[0]` (`seed=42`, verified identical to CSV) | Synthetic data; no patient records. Covered once maintainer confirms licensing. |
-| **Historical training CSV** (`HospitalOPD-noname.csv`, SHA-256 in `artifacts/real_audit.json`) | **No** | User-supplied CSV. README/UI reference <https://data.mendeley.com/datasets/j2hd2239dr/1> as a **candidate match** (exact source match not independently verified) | **Unresolved / not redistributed.** Verify exact origin and dataset license before any redistribution. |
+| **Historical training CSV** (`HospitalOPD-noname.csv`, SHA-256 in `artifacts/real_audit.json`) | **No** | User-supplied CSV. README/UI reference <https://data.mendeley.com/datasets/j2hd2239dr/1> as a **candidate match** (the published record lists CC BY 4.0, 62,422 rows, and April 2024 through April 2026; exact file match remains unverified) | **Unresolved / not redistributed.** Verify exact origin and dataset license before any redistribution. |
 | **`artifacts/real_arrival.joblib`** (`181,480` bytes) | Yes | Trained on the historical CSV via `train_tuned.py` (`Validation-weighted ensemble`) | **Requires maintainer confirmation** of redistribution rights given upstream CSV provenance uncertainty. |
 | **`artifacts/real_delay.joblib`** (`249,409` bytes) | Yes | Trained on the historical CSV via `train_tuned.py` (`Validation-weighted ensemble`) | **Requires maintainer confirmation** of redistribution rights given upstream CSV provenance uncertainty. |
 | **`artifacts/next_hour.joblib`** (`186,475` bytes) | Yes | Trained on the historical CSV via `train_next.py` (`Weighted lag ensemble`) | **Requires maintainer confirmation** of redistribution rights given upstream CSV provenance uncertainty. |
@@ -246,5 +248,5 @@ All existing assets remain in place for maintainer review. Even if historical `.
 ## Verification and deployment
 
 - **Automated tests:** `python -m pytest -q` passes **26 tests** across `tests/test_app.py` and `tests/test_security.py` (including `test_synthetic_without_historical_models`), alongside Python bytecode compilation (`python -m compileall -q`) and JavaScript syntax verification (`node --check static/app.js`).
-- **CI workflow:** Configured in `.github/workflows/verify.yml` (Python 3.12 on `ubuntu-latest`).
+- **CI workflow:** Configured in `.github/workflows/verify.yml` (Python 3.12 on `ubuntu-latest`); latest verified passing run is [Run `51819409781`](https://github.com/Akash-MP19/CareFlow-ai/actions/runs/51819409781) on commit `d4644d4`.
 - **Deployment:** Read [DEPLOYMENT.md](DEPLOYMENT.md) before exposing the service. Public deployment requires HTTPS, an exact `CAREFLOW_ORIGIN`, and a random 32+ character `CAREFLOW_SESSION_SECRET`, and supports isolated anonymous demo mode only. See [VERIFICATION.txt](VERIFICATION.txt) for detailed release verification notes and artifact integrity hashes.

@@ -7,6 +7,6 @@
 .env.*
 *.sqlite3*
 *.csv
-!data/synthetic_arrivals.csv
+*.joblib
 *.zip
 *.log

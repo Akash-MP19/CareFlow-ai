@@ -33,11 +33,8 @@ def admin(request:Request): return sec.require(request,'administrator')
 @asynccontextmanager
 async def lifespan(app):
     init(); models()
-    for fn,arg in ((load,'arrival'),(load,'delay'),(load_next,None)):
-        try: fn(arg) if arg is not None else fn()
-        except FileNotFoundError: pass
     yield
-app=FastAPI(title='CareFlow AI — Adaptive Hospital Operations Intelligence', version='0.4.1', description='Evidence-led. Human-supervised. Research prototype for historical appointment forecasting, anonymous queue workflows and synthetic resource simulation. No live hospital feed or clinical decision support. Do not enter personal or medical information.', lifespan=lifespan, docs_url=None if sec.PUBLIC else "/docs", redoc_url=None if sec.PUBLIC else "/redoc", openapi_url=None if sec.PUBLIC else "/openapi.json")
+app=FastAPI(title='CareFlow AI — Adaptive Hospital Operations Intelligence', version='0.4.2-synthetic', description='Evidence-led. Human-supervised. Research prototype for synthetic demand forecasting, anonymous queue workflows and staffing simulation. No live hospital feed or clinical decision support. Do not enter personal or medical information.', lifespan=lifespan, docs_url=None if sec.PUBLIC else "/docs", redoc_url=None if sec.PUBLIC else "/redoc", openapi_url=None if sec.PUBLIC else "/openapi.json")
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request, exc):
     return JSONResponse({'detail':'Invalid request. Check allowed fields and numeric limits.'},status_code=422)
@@ -84,7 +81,7 @@ def index(): return FileResponse(ROOT/'static'/'index.html')
 @app.get('/api/health')
 def health():
     with db() as c: c.execute('SELECT 1').fetchone()
-    return {'status':'ok','mode':'research prototype; historical models and synthetic simulation','access_mode':sec.MODE,'historical_models_available':historical_available()}
+    return {'status':'ok','mode':'synthetic simulation','access_mode':sec.MODE,'historical_models_available':False}
 @app.get('/api/forecast')
 def prediction(dow:int=0,hour:int=10):
     if not 0<=dow<=6 or not 8<=hour<=15: raise HTTPException(422,'Day 0–6; hour 8–15')
@@ -94,22 +91,16 @@ def metrics(): return models()[4]
 class Scenario(BaseModel):
     model_config=ConfigDict(extra="forbid")
     rate:float=Field(25,ge=1,le=100); hours:int=Field(4,ge=1,le=8); registration:int=Field(2,ge=1,le=6); doctors:int=Field(4,ge=1,le=10); pharmacy:int=Field(2,ge=1,le=6); extra:int=Field(0,ge=0,le=2); dow:int=Field(0,ge=0,le=6); hour:int=Field(10,ge=8,le=15); demand_source:Literal['manual','historical_pattern','recent_counts']='manual'; historical_hour:int=Field(10,ge=0,le=23); lag1:int|None=Field(None,ge=0,le=1000); lag2:int|None=Field(None,ge=0,le=1000); lag3:int|None=Field(None,ge=0,le=1000)
-def _require_historical(fn,*args):
-    try: return fn(*args)
-    except FileNotFoundError: raise HTTPException(503,'Historical model artifact is unavailable in this checkout; synthetic workflows remain available.')
 @app.post('/api/simulate',dependencies=[Depends(admin)])
 def simulation(s:Scenario):
     rate=s.rate
-    if s.demand_source=='historical_pattern':
-        rate=float(_require_historical(real_predict,s.dow,s.historical_hour)['arrival']['estimate'])
-    elif s.demand_source=='recent_counts':
-        if any(v is None for v in (s.lag1,s.lag2,s.lag3)): raise HTTPException(422,'Three completed hourly counts required')
-        rate=float(_require_historical(predict_next,s.dow,s.historical_hour,[s.lag1,s.lag2,s.lag3])['estimate'])
+    if s.demand_source != 'manual':
+        raise HTTPException(503, 'Historical forecasting is unavailable in the synthetic-only release.')
     if not 1<=rate<=100: raise HTTPException(422,'Demand estimate outside simulator range 1–100; choose another hour or manual scenario.')
     if not sec.simulation_slot.acquire(blocking=False): raise HTTPException(429,'Simulation already running; retry shortly',headers={'Retry-After':'5'})
     try: result=optimize(rate,s.hours,(s.registration,s.doctors,s.pharmacy),forecast(s.dow,s.hour)['service_minutes'],s.extra)
     finally: sec.simulation_slot.release()
-    result.update(demand_source=s.demand_source,scenario_rate=rate,demand_note='Model-estimated recorded appointment count used as a constant hypothetical arrival rate; service durations and staffing assumptions are synthetic.' if s.demand_source!='manual' else 'Manual hypothetical arrival rate; synthetic service assumptions.')
+    result.update(demand_source=s.demand_source,scenario_rate=rate,demand_note='Manual hypothetical arrival rate; synthetic service assumptions.')
     return result
 class Visit(BaseModel):
     model_config=ConfigDict(extra="forbid")
@@ -158,31 +149,10 @@ def transition(token:str,body:Transition,scope:str=Depends(staff)):
 def audit(scope:str=Depends(admin)):
     with db() as c: return [dict(r) for r in c.execute('SELECT v.token,e.action,e.stage,e.at FROM events e JOIN visits v ON v.id=e.visit_id WHERE v.scope=? ORDER BY e.id DESC LIMIT 100',(scope,))]
 
-# Real historical research models, deliberately isolated from synthetic operational simulation.
-from real_engine import predict as real_predict, metrics as real_metrics, historical_available
-@app.get('/api/real/forecast')
-def historical_forecast(dow:int=0,hour:int=10,minute:int=0):
-    if not 0<=dow<=6 or not 0<=hour<=23 or not 0<=minute<=59:
-        raise HTTPException(422,'Weekday 0–6, hour 0–23, minute 0–59')
-    return _require_historical(real_predict,dow,hour,minute)
-@app.get('/api/real/metrics')
-def historical_metrics(): return real_metrics()
-
-from real_engine import daily_profile
-@app.get('/api/real/profile')
-def historical_profile(dow:int=0):
-    if not 0<=dow<=6: raise HTTPException(422,'Weekday 0–6')
-    return _require_historical(daily_profile,dow)
-
-from real_engine import predict_next, next_metrics, load, load_next
-class NextHour(BaseModel):
-    model_config=ConfigDict(extra="forbid")
-    dow:int=Field(0,ge=0,le=6)
-    hour:int=Field(10,ge=0,le=23)
-    lag1:int=Field(ge=0,le=1000)
-    lag2:int=Field(ge=0,le=1000)
-    lag3:int=Field(ge=0,le=1000)
-@app.post('/api/real/next-hour')
-def next_hour(s:NextHour): return _require_historical(predict_next,s.dow,s.hour,[s.lag1,s.lag2,s.lag3])
-@app.get('/api/real/next-metrics')
-def next_benchmark(): return next_metrics()
+@app.get('/api/real/forecast', include_in_schema=False)
+@app.get('/api/real/profile', include_in_schema=False)
+@app.get('/api/real/metrics', include_in_schema=False)
+@app.get('/api/real/next-metrics', include_in_schema=False)
+@app.post('/api/real/next-hour', include_in_schema=False)
+def historical_unavailable():
+    raise HTTPException(503, 'Historical forecasting is unavailable in the synthetic-only release.')

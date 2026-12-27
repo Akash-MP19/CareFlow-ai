@@ -8,6 +8,6 @@ if not exist .venv\Scripts\python.exe (
   python -m venv .venv || exit /b 1
 )
 .venv\Scripts\python.exe -c "import sys,struct; print(sys.version); assert sys.version_info[:2] in ((3,11),(3,12),(3,13)) and struct.calcsize('P')==8" || exit /b 1
-.venv\Scripts\python.exe -m pip install -r requirements.txt || (echo Dependency setup failed. See README troubleshooting. Do not alter model pins. & exit /b 1)
+.venv\Scripts\python.exe -m pip install -r requirements.txt || (echo Dependency setup failed. Check your Python version and the installation output. & exit /b 1)
 .venv\Scripts\python.exe -m pip check || exit /b 1
 echo Setup complete. Run start_windows.cmd.

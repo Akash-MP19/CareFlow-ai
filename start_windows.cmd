@@ -9,5 +9,5 @@ if not defined CF_PY (echo Run setup_windows.cmd first or use your existing envi
 set OMP_NUM_THREADS=1
 set OPENBLAS_NUM_THREADS=1
 set MKL_NUM_THREADS=1
-"%CF_PY%" -c "import fastapi,numpy,sklearn,catboost,lightgbm,xgboost" || (echo Selected environment lacks dependencies. Run setup_windows.cmd. & exit /b 1)
+"%CF_PY%" -c "import fastapi,numpy,pandas,sklearn" || (echo Selected environment lacks dependencies. Run setup_windows.cmd. & exit /b 1)
 "%CF_PY%" -m uvicorn app:app --host 127.0.0.1 --port 8000 --workers 1 --no-proxy-headers --no-access-log
